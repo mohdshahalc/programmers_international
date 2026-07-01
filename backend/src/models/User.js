@@ -1,52 +1,65 @@
-import mongoose from 'mongoose';
+import { DataTypes } from 'sequelize';
 import bcrypt from 'bcryptjs';
+import { sequelize } from '../config/db.js';
+import Profile from './Profile.js';
 
-const userSchema = new mongoose.Schema({
+const User = sequelize.define('User', {
+  _id: {
+    type: DataTypes.UUID,
+    defaultValue: DataTypes.UUIDV4,
+    primaryKey: true,
+  },
   email: {
-    type: String,
+    type: DataTypes.STRING,
     unique: true,
-    sparse: true,
-    lowercase: true,
-    trim: true
+    allowNull: true,
+    validate: {
+      isEmail: true,
+    },
   },
   phone: {
-    type: String,
+    type: DataTypes.STRING,
     unique: true,
-    sparse: true,
-    trim: true
+    allowNull: true,
   },
   password: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
   },
   role: {
-    type: String,
-    enum: ['user', 'admin'],
-    default: 'user'
+    type: DataTypes.STRING,
+    defaultValue: 'user',
+    validate: {
+      isIn: [['user', 'admin']],
+    },
   },
-  profile: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Profile'
-  }
+  profileId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+    references: {
+      model: Profile,
+      key: '_id',
+    },
+  },
 }, {
-  timestamps: true
+  timestamps: true,
+  hooks: {
+    beforeSave: async (user) => {
+      if (user.changed('password')) {
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(user.password, salt);
+      }
+    },
+  },
 });
 
-// Hash password before saving
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) {
-    return next();
-  }
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
-  next();
-});
-
-// Compare password
-userSchema.methods.matchPassword = async function(enteredPassword) {
+// Compare password method
+User.prototype.matchPassword = async function(enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const User = mongoose.model('User', userSchema);
+// Define association
+User.belongsTo(Profile, { foreignKey: 'profileId', as: 'profile' });
+Profile.hasOne(User, { foreignKey: 'profileId', as: 'user' });
 
 export default User;

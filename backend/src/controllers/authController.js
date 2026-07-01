@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { Op } from 'sequelize';
 import User from '../models/User.js';
 import Profile from '../models/Profile.js';
 
@@ -12,7 +13,7 @@ const generateToken = (id) => {
 // Helper to generate a new Profile ID (e.g. BKLH000000009)
 const generateProfileId = async () => {
   try {
-    const profiles = await Profile.find().select('id');
+    const profiles = await Profile.findAll({ attributes: ['id'] });
     let maxIdNum = 8; // Default mock profiles count
     
     profiles.forEach(p => {
@@ -28,7 +29,7 @@ const generateProfileId = async () => {
     const padded = String(nextNum).padStart(9, '0');
     return `BKLH${padded}`;
   } catch (error) {
-    const count = await Profile.countDocuments();
+    const count = await Profile.count();
     const padded = String(count + 1).padStart(9, '0');
     return `BKLH${padded}`;
   }
@@ -49,10 +50,10 @@ export const registerUser = async (req, res, next) => {
     // Check if user already exists
     let userExists = false;
     if (email) {
-      const userByEmail = await User.findOne({ email });
+      const userByEmail = await User.findOne({ where: { email } });
       if (userByEmail) userExists = true;
     }
-    const userByPhone = await User.findOne({ phone });
+    const userByPhone = await User.findOne({ where: { phone } });
     if (userByPhone) userExists = true;
 
     if (userExists) {
@@ -86,10 +87,10 @@ export const registerUser = async (req, res, next) => {
 
     // 2. Create User document linking to the profile
     const user = await User.create({
-      email: email || undefined,
+      email: email || null,
       phone: phone,
       password: password,
-      profile: newProfile._id
+      profileId: newProfile._id
     });
 
     if (user) {
@@ -131,8 +132,14 @@ export const loginUser = async (req, res, next) => {
 
     // Try finding by email or phone
     const user = await User.findOne({
-      $or: [{ email: loginId.toLowerCase() }, { phone: loginId }]
-    }).populate('profile');
+      where: {
+        [Op.or]: [
+          { email: loginId.toLowerCase() },
+          { phone: loginId }
+        ]
+      },
+      include: [{ model: Profile, as: 'profile' }]
+    });
 
     if (user && (await user.matchPassword(password))) {
       res.json({
@@ -157,7 +164,10 @@ export const loginUser = async (req, res, next) => {
 // @access  Private
 export const getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id).select('-password').populate('profile');
+    const user = await User.findByPk(req.user._id, {
+      attributes: { exclude: ['password'] },
+      include: [{ model: Profile, as: 'profile' }]
+    });
     if (user) {
       res.json(user);
     } else {

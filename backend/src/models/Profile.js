@@ -1,144 +1,150 @@
-import mongoose from 'mongoose';
+import { DataTypes } from 'sequelize';
+import { sequelize } from '../config/db.js';
 
-const profileSchema = new mongoose.Schema({
+const Profile = sequelize.define('Profile', {
+  _id: {
+    type: DataTypes.UUID,
+    defaultValue: DataTypes.UUIDV4,
+    primaryKey: true,
+  },
   id: {
-    type: String,
-    required: true,
-    unique: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
   },
   name: {
-    type: String,
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
   },
   age: {
-    type: Number,
-    required: true
+    type: DataTypes.INTEGER,
+    allowNull: false,
   },
   height: {
-    type: String
+    type: DataTypes.STRING,
   },
   heightCm: {
-    type: Number
+    type: DataTypes.INTEGER,
   },
   religion: {
-    type: String
+    type: DataTypes.STRING,
   },
   caste: {
-    type: String
+    type: DataTypes.STRING,
   },
   education: {
-    type: String
+    type: DataTypes.STRING,
   },
   profession: {
-    type: String
+    type: DataTypes.STRING,
   },
   location: {
-    type: String
+    type: DataTypes.STRING,
   },
   image: {
-    type: String
+    type: DataTypes.TEXT,
   },
   verified: {
-    type: Boolean,
-    default: true
+    type: DataTypes.BOOLEAN,
+    defaultValue: true,
   },
   premium: {
-    type: Boolean,
-    default: false
+    type: DataTypes.BOOLEAN,
+    defaultValue: false,
   },
   gender: {
-    type: String,
-    enum: ['Bride', 'Groom'],
-    required: true
+    type: DataTypes.STRING,
+    allowNull: false,
+    validate: {
+      isIn: [['Bride', 'Groom']],
+    },
   },
   star: {
-    type: String
+    type: DataTypes.STRING,
   },
   dob: {
-    type: String
+    type: DataTypes.STRING,
   },
   tob: {
-    type: String
+    type: DataTypes.STRING,
   },
   maritalStatus: {
-    type: String,
-    default: 'Never Married'
+    type: DataTypes.STRING,
+    defaultValue: 'Never Married',
   },
   memberSince: {
-    type: String,
-    default: 'Jan 2024'
+    type: DataTypes.STRING,
+    defaultValue: 'Jan 2024',
   },
   lastUpdated: {
-    type: String,
-    default: '2d ago'
+    type: DataTypes.STRING,
+    defaultValue: '2d ago',
   },
   employedIn: {
-    type: String,
-    default: 'India'
+    type: DataTypes.STRING,
+    defaultValue: 'India',
   },
   state: {
-    type: String
+    type: DataTypes.STRING,
   },
   income: {
-    type: String
+    type: DataTypes.STRING,
   },
   fathersName: {
-    type: String
+    type: DataTypes.STRING,
   },
   fathersAge: {
-    type: String
+    type: DataTypes.STRING,
   },
   fathersJob: {
-    type: String
+    type: DataTypes.STRING,
   },
   mothersName: {
-    type: String
+    type: DataTypes.STRING,
   },
   mothersAge: {
-    type: String
+    type: DataTypes.STRING,
   },
   mothersJob: {
-    type: String
+    type: DataTypes.STRING,
   },
   siblingDetails: {
-    type: String
+    type: DataTypes.STRING,
   },
   birthTime: {
-    type: String
+    type: DataTypes.STRING,
   },
   janmaSistaDasa: {
-    type: String
+    type: DataTypes.STRING,
   },
   endDasa: {
-    type: String
+    type: DataTypes.STRING,
   },
   dobMalayalam: {
-    type: String
+    type: DataTypes.STRING,
   },
   dobEnglish: {
-    type: String
+    type: DataTypes.STRING,
   },
   starRasi: {
-    type: String
+    type: DataTypes.STRING,
   },
   profileCreatedFor: {
-    type: String,
-    default: 'Myself'
+    type: DataTypes.STRING,
+    defaultValue: 'Myself',
   },
   country: {
-    type: String,
-    default: 'India'
+    type: DataTypes.STRING,
+    defaultValue: 'India',
   },
   district: {
-    type: String
+    type: DataTypes.STRING,
   },
   city: {
-    type: String
-  }
+    type: DataTypes.STRING,
+  },
 }, {
-  timestamps: true
+  timestamps: true,
 });
-
-const Profile = mongoose.model('Profile', profileSchema);
 
 export default Profile;

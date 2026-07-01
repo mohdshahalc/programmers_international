@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Profile from '../models/Profile.js';
 
 const protect = async (req, res, next) => {
   let token;
@@ -15,7 +16,10 @@ const protect = async (req, res, next) => {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecret_key_bharath_marriage_2026');
 
       // Get user from token
-      req.user = await User.findById(decoded.id).select('-password').populate('profile');
+      req.user = await User.findByPk(decoded.id, {
+        attributes: { exclude: ['password'] },
+        include: [{ model: Profile, as: 'profile' }]
+      });
 
       if (!req.user) {
         return res.status(401).json({ message: 'Not authorized, user not found' });

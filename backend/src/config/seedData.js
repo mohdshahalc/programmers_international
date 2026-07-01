@@ -294,7 +294,7 @@ const mockProfiles = [
 
 export const autoSeed = async () => {
   try {
-    const profileCount = await Profile.countDocuments();
+    const profileCount = await Profile.count();
     if (profileCount > 0) {
       console.log('Database already has profiles. Skipping auto-seed.');
       return;
@@ -319,7 +319,7 @@ export const autoSeed = async () => {
         email,
         phone,
         password,
-        profile: profile._id
+        profileId: profile._id
       });
     }
 
@@ -328,3 +328,5 @@ export const autoSeed = async () => {
     console.error(`Error during auto-seed: ${error.message}`);
   }
 };
+
+
